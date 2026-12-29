@@ -183,38 +183,24 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
-            <!-- Task 1 -->
-            <TextView
+
+            <Button
+                android:id="@+id/btnAddTask"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="14dp"
+                android:backgroundTint="#5656D8"
+                android:text="+ Add New Task"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvTasks"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:background="#FFFFFF"
-                android:padding="18dp"
-                android:text="○   Learn Kotlin Fundamentals"
-                android:textColor="#303449"
-                android:textSize="14sp" />
-
-            <!-- Task 2 -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="#FFFFFF"
-                android:padding="18dp"
-                android:text="○   Complete Android UI"
-                android:textColor="#303449"
-                android:textSize="14sp" />
-
-            <!-- Task 3 -->
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:background="#FFFFFF"
-                android:padding="18dp"
-                android:text="✓   Read documentation"
-                android:textColor="#159B76"
-                android:textSize="14sp" />
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"/>
 
         </LinearLayout>
 
