@@ -4,51 +4,58 @@ import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.CheckBox
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.taskflow.R
 import com.example.taskflow.model.Task
 
 class TaskAdapter(
-    private val tasks: MutableList<Task>
+    private val onTaskChecked: (Task) -> Unit
 ) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
 
-    class TaskViewHolder(itemView: View) :
-        RecyclerView.ViewHolder(itemView) {
+    private val tasks = mutableListOf<Task>()
 
-        val title: TextView =
-            itemView.findViewById(R.id.tvTaskTitle)
-
-        val description: TextView =
-            itemView.findViewById(R.id.tvTaskDescription)
-
-        val priority: TextView =
-            itemView.findViewById(R.id.tvTaskPriority)
+    class TaskViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val title: TextView = itemView.findViewById(R.id.tvTaskTitle)
+        val description: TextView = itemView.findViewById(R.id.tvTaskDescription)
+        val priority: TextView = itemView.findViewById(R.id.tvTaskPriority)
+        val completed: CheckBox = itemView.findViewById(R.id.cbTaskCompleted)
     }
 
-    override fun onCreateViewHolder(
-        parent: ViewGroup,
-        viewType: Int
-    ): TaskViewHolder {
-
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_task, parent, false)
 
         return TaskViewHolder(view)
     }
 
-    override fun onBindViewHolder(
-        holder: TaskViewHolder,
-        position: Int
-    ) {
-
+    override fun onBindViewHolder(holder: TaskViewHolder, position: Int) {
         val task = tasks[position]
 
         holder.title.text = task.title
         holder.description.text = task.description
         holder.priority.text = task.priority.name
 
-        if (task.isCompleted) {
+        holder.completed.setOnCheckedChangeListener(null)
+        holder.completed.isChecked = task.isCompleted
+
+        updateTaskAppearance(holder, task.isCompleted)
+
+        holder.completed.setOnCheckedChangeListener { _, isChecked ->
+            task.isCompleted = isChecked
+
+            updateTaskAppearance(holder, isChecked)
+
+            onTaskChecked(task)
+        }
+    }
+
+    private fun updateTaskAppearance(
+        holder: TaskViewHolder,
+        isCompleted: Boolean
+    ) {
+        if (isCompleted) {
             holder.title.paintFlags =
                 holder.title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
         } else {
@@ -57,18 +64,11 @@ class TaskAdapter(
         }
     }
 
-    override fun getItemCount(): Int {
-        return tasks.size
-    }
+    override fun getItemCount(): Int = tasks.size
 
-    fun addTask(task: Task) {
-        tasks.add(task)
-
-        android.util.Log.d(
-            "TaskAdapter",
-            "Task added: ${task.title}, Total tasks: ${tasks.size}"
-        )
-
-        notifyItemInserted(tasks.lastIndex)
+    fun updateTasks(newTasks: List<Task>) {
+        tasks.clear()
+        tasks.addAll(newTasks)
+        notifyDataSetChanged()
     }
 }

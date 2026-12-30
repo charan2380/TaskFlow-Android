@@ -6,7 +6,7 @@ data class Task(
     val description: String = "",
     val priority: TaskPriority = TaskPriority.MEDIUM,
     val dueDateMillis: Long? = null,
-    val isCompleted: Boolean = false
+    var isCompleted: Boolean = false
 )
 
 enum class TaskPriority {
