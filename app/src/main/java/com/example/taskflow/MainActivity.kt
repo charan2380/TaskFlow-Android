@@ -23,7 +23,8 @@ import com.example.taskflow.model.TaskPriority
 import com.example.taskflow.viewmodel.TaskViewModel
 import com.example.taskflow.viewmodel.TaskViewModelFactory
 import kotlinx.coroutines.launch
-
+import com.example.taskflow.utils.SmartTaskRecommender
+import android.widget.TextView
 class MainActivity : AppCompatActivity() {
 
     private lateinit var taskAdapter: TaskAdapter
@@ -105,7 +106,52 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 taskViewModel.allTasks.collect { tasks ->
+
+                    // Update RecyclerView
                     taskAdapter.updateTasks(tasks)
+
+                    // Get Smart Task Recommendation
+                    val recommendation = SmartTaskRecommender.recommend(tasks)
+
+                    val tvSmartTaskTitle =
+                        findViewById<TextView>(R.id.tvSmartTaskTitle)
+
+                    val tvSmartTaskDetails =
+                        findViewById<TextView>(R.id.tvSmartTaskDetails)
+
+                    val tvSmartTaskReason =
+                        findViewById<TextView>(R.id.tvSmartTaskReason)
+
+                    if (recommendation != null) {
+
+                        val task = recommendation.task
+
+                        tvSmartTaskTitle.text = task.title
+
+                        val priorityText = task.priority.name.lowercase()
+                            .replaceFirstChar { it.uppercase() }
+
+                        val deadlineText = task.dueDateMillis?.let {
+                            val date = java.text.SimpleDateFormat(
+                                "dd MMM yyyy",
+                                java.util.Locale.getDefault()
+                            ).format(java.util.Date(it))
+
+                            "Due $date"
+                        } ?: "No deadline"
+
+                        tvSmartTaskDetails.text =
+                            "$priorityText Priority • $deadlineText"
+
+                        tvSmartTaskReason.text = recommendation.reason
+
+                    } else {
+
+                        tvSmartTaskTitle.text = "All tasks completed!"
+                        tvSmartTaskDetails.text = "Nothing pending"
+                        tvSmartTaskReason.text =
+                            "Great work! You've completed all your tasks."
+                    }
                 }
             }
         }

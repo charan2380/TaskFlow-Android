@@ -147,6 +147,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvSmartTaskTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -156,6 +157,7 @@
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvSmartTaskDetails"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -164,6 +166,7 @@
                     android:textSize="13sp" />
 
                 <TextView
+                    android:id="@+id/tvSmartTaskReason"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"

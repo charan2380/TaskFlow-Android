@@ -92,6 +92,29 @@
             android:background="#FFFFFF"
             android:padding="10dp" />
 
+
+        <!-- Due Date -->
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="Due Date"
+            android:textStyle="bold"
+            android:textColor="#303449" />
+
+        <Button
+            android:id="@+id/btnSelectDueDate"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="8dp"
+            android:backgroundTint="#FFFFFF"
+            android:text="Select Due Date"
+            android:textAllCaps="false"
+            android:textColor="#5656D8"
+            android:gravity="start|center_vertical"
+            android:paddingStart="14dp" />
+
         <!-- Save Button -->
 
         <Button
