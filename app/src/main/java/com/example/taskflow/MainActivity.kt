@@ -74,9 +74,14 @@ class MainActivity : AppCompatActivity() {
         // Initialize RecyclerView
         val recyclerView = findViewById<RecyclerView>(R.id.rvTasks)
 
-        taskAdapter = TaskAdapter { task ->
-            taskViewModel.updateTask(task)
-        }
+        taskAdapter = TaskAdapter(
+            onTaskChecked = { task ->
+                taskViewModel.updateTask(task)
+            },
+            onTaskDeleted = { task ->
+                taskViewModel.deleteTask(task)
+            }
+        )
 
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = taskAdapter

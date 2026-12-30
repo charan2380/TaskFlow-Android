@@ -29,6 +29,15 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:buttonTint="#5656D8"/>
+
+        <ImageButton
+            android:id="@+id/btnDeleteTask"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Delete task"
+            android:src="@android:drawable/ic_menu_delete"
+            android:tint="#D9534F"/>
     </LinearLayout>
 
     <TextView

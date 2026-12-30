@@ -1,3 +1,4 @@
+
 package com.example.taskflow.adapter
 
 import android.graphics.Paint
@@ -5,13 +6,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.example.taskflow.R
 import com.example.taskflow.model.Task
 
 class TaskAdapter(
-    private val onTaskChecked: (Task) -> Unit
+    private val onTaskChecked: (Task) -> Unit,
+    private val onTaskDeleted: (Task) -> Unit
 ) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
 
     private val tasks = mutableListOf<Task>()
@@ -21,6 +24,7 @@ class TaskAdapter(
         val description: TextView = itemView.findViewById(R.id.tvTaskDescription)
         val priority: TextView = itemView.findViewById(R.id.tvTaskPriority)
         val completed: CheckBox = itemView.findViewById(R.id.cbTaskCompleted)
+        val delete: ImageButton = itemView.findViewById(R.id.btnDeleteTask)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
@@ -37,17 +41,26 @@ class TaskAdapter(
         holder.description.text = task.description
         holder.priority.text = task.priority.name
 
+        // Display completion status
         holder.completed.setOnCheckedChangeListener(null)
         holder.completed.isChecked = task.isCompleted
 
         updateTaskAppearance(holder, task.isCompleted)
 
+        // Handle checkbox changes
         holder.completed.setOnCheckedChangeListener { _, isChecked ->
             task.isCompleted = isChecked
-
             updateTaskAppearance(holder, isChecked)
-
             onTaskChecked(task)
+        }
+
+        // Handle delete button
+        holder.delete.setOnClickListener {
+            val currentPosition = holder.bindingAdapterPosition
+
+            if (currentPosition != RecyclerView.NO_POSITION) {
+                onTaskDeleted(tasks[currentPosition])
+            }
         }
     }
 
