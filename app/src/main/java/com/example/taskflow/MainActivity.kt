@@ -80,6 +80,21 @@ class MainActivity : AppCompatActivity() {
             },
             onTaskDeleted = { task ->
                 taskViewModel.deleteTask(task)
+            },
+            onTaskEdited = { task ->
+                val intent = Intent(this, AddTaskActivity::class.java).apply {
+                    putExtra("task_id", task.id)
+                    putExtra("task_title", task.title)
+                    putExtra("task_description", task.description)
+                    putExtra("task_priority", task.priority.name)
+                    putExtra("task_completed", task.isCompleted)
+
+                    task.dueDateMillis?.let {
+                        putExtra("task_due_date", it)
+                    }
+                }
+
+                addTaskLauncher.launch(intent)
             }
         )
 
@@ -106,18 +121,25 @@ class MainActivity : AppCompatActivity() {
                     ?: return@registerForActivityResult
 
                 val task = Task(
-                    id = data.getLongExtra("task_id", 0L),
+                    id = data.getLongExtra("task_id", -1L),
                     title = data.getStringExtra("task_title") ?: "",
-                    description = data.getStringExtra("task_description")
-                        ?: "",
+                    description = data.getStringExtra("task_description") ?: "",
                     priority = TaskPriority.valueOf(
-                        data.getStringExtra("task_priority")
-                            ?: "MEDIUM"
-                    )
+                        data.getStringExtra("task_priority") ?: "MEDIUM"
+                    ),
+                    dueDateMillis = if (data.hasExtra("task_due_date")) {
+                        data.getLongExtra("task_due_date", 0L)
+                    } else {
+                        null
+                    },
+                    isCompleted = data.getBooleanExtra("task_completed", false)
                 )
 
-                // Save task through ViewModel
-                taskViewModel.insertTask(task)
+                if (task.id == -1L) {
+                    taskViewModel.insertTask(task)
+                } else {
+                    taskViewModel.updateTask(task)
+                }
             }
         }
 

@@ -1,6 +1,7 @@
 package com.example.taskflow
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -8,7 +9,6 @@ import android.widget.EditText
 import android.widget.Spinner
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.example.taskflow.model.Task
 import com.example.taskflow.model.TaskPriority
 
 class AddTaskActivity : AppCompatActivity() {
@@ -18,20 +18,24 @@ class AddTaskActivity : AppCompatActivity() {
     private lateinit var spPriority: Spinner
     private lateinit var btnSaveTask: Button
 
+    private var taskId: Long = -1L
+    private var taskIsCompleted: Boolean = false
+    private var taskDueDateMillis: Long? = null
+
+    private val isEditMode: Boolean
+        get() = taskId != -1L
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_add_task)
 
-        // Initialize UI components
         etTaskTitle = findViewById(R.id.etTaskTitle)
         etDescription = findViewById(R.id.etDescription)
         spPriority = findViewById(R.id.spPriority)
         btnSaveTask = findViewById(R.id.btnSaveTask)
 
         // Setup priority dropdown
-        val priorities = TaskPriority.values().map {
-            it.name
-        }
+        val priorities = TaskPriority.values().map { it.name }
 
         val adapter = ArrayAdapter(
             this,
@@ -45,7 +49,38 @@ class AddTaskActivity : AppCompatActivity() {
 
         spPriority.adapter = adapter
 
-        // Save button click
+        // Check whether an existing task is being edited
+        taskId = intent.getLongExtra("task_id", -1L)
+        taskIsCompleted = intent.getBooleanExtra(
+            "task_completed",
+            false
+        )
+        taskDueDateMillis = if (
+            intent.hasExtra("task_due_date")
+        ) {
+            intent.getLongExtra("task_due_date", 0L)
+        } else {
+            null
+        }
+
+        if (isEditMode) {
+            etTaskTitle.setText(intent.getStringExtra("task_title") ?: "")
+            etDescription.setText(
+                intent.getStringExtra("task_description") ?: ""
+            )
+
+            val priority = intent.getStringExtra("task_priority")
+                ?: "MEDIUM"
+
+            val priorityPosition = priorities.indexOf(priority)
+
+            if (priorityPosition >= 0) {
+                spPriority.setSelection(priorityPosition)
+            }
+
+            btnSaveTask.text = "Update Task"
+        }
+
         btnSaveTask.setOnClickListener {
             saveTask()
         }
@@ -54,41 +89,41 @@ class AddTaskActivity : AppCompatActivity() {
     private fun saveTask() {
 
         val title = etTaskTitle.text.toString().trim()
-
         val description = etDescription.text.toString().trim()
 
         val priority = TaskPriority.valueOf(
             spPriority.selectedItem.toString()
         )
 
-        // Validate title
         if (title.isEmpty()) {
             etTaskTitle.error = "Task title is required"
             etTaskTitle.requestFocus()
             return
         }
 
-        // Create Task object
-        val task = Task(
-            id = System.currentTimeMillis(),
-            title = title,
-            description = description,
-            priority = priority
-        )
+        val resultIntent = Intent().apply {
+            putExtra("task_id", taskId)
+            putExtra("task_title", title)
+            putExtra("task_description", description)
+            putExtra("task_priority", priority.name)
+            putExtra("task_completed", taskIsCompleted)
 
-        // Return task information to MainActivity
-        val resultIntent = android.content.Intent().apply {
-            putExtra("task_id", task.id)
-            putExtra("task_title", task.title)
-            putExtra("task_description", task.description)
-            putExtra("task_priority", task.priority.name)
+            taskDueDateMillis?.let {
+                putExtra("task_due_date", it)
+            }
         }
 
         setResult(Activity.RESULT_OK, resultIntent)
 
+        val message = if (isEditMode) {
+            "Task updated successfully!"
+        } else {
+            "Task created successfully!"
+        }
+
         Toast.makeText(
             this,
-            "Task created successfully!",
+            message,
             Toast.LENGTH_SHORT
         ).show()
 

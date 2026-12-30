@@ -31,6 +31,15 @@
             android:buttonTint="#5656D8"/>
 
         <ImageButton
+            android:id="@+id/btnEditTask"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Edit task"
+            android:src="@android:drawable/ic_menu_edit"
+            android:tint="#5656D8"/>
+
+        <ImageButton
             android:id="@+id/btnDeleteTask"
             android:layout_width="40dp"
             android:layout_height="40dp"
