@@ -63,6 +63,12 @@ class TaskAdapter(
 
     fun addTask(task: Task) {
         tasks.add(task)
-        notifyDataSetChanged()
+
+        android.util.Log.d(
+            "TaskAdapter",
+            "Task added: ${task.title}, Total tasks: ${tasks.size}"
+        )
+
+        notifyItemInserted(tasks.lastIndex)
     }
 }
