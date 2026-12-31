@@ -9,7 +9,6 @@
     android:background="#F6F7FB"
     tools:context=".MainActivity">
 
-    <!-- Scrollable Dashboard Content -->
     <ScrollView
         android:id="@+id/dashboardScroll"
         android:layout_width="match_parent"
@@ -120,7 +119,7 @@
 
             </LinearLayout>
 
-            <!-- Smart Next Task -->
+            <!-- Smart Suggestion -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -161,7 +160,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="High Priority  •  Due Today"
+                    android:text="High Priority • Due Today"
                     android:textColor="#D0D0E5"
                     android:textSize="13sp" />
 
@@ -186,7 +185,93 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
+            <!-- Search Tasks -->
+            <EditText
+                android:id="@+id/etSearchTasks"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="14dp"
+                android:background="#FFFFFF"
+                android:hint="Search tasks..."
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:singleLine="true"
+                android:textColor="#20243A"
+                android:textColorHint="#999999"
+                android:textSize="14sp"
+                android:drawableStart="@android:drawable/ic_menu_search"
+                android:drawablePadding="10dp" />
 
+            <!-- Task Filters -->
+            <LinearLayout
+                android:id="@+id/taskFilterContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnFilterAll"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:backgroundTint="#5656D8"
+                    android:text="All"
+                    android:textAllCaps="false"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/btnFilterPending"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="4dp"
+                    android:backgroundTint="#E8E9F2"
+                    android:text="Pending"
+                    android:textAllCaps="false"
+                    android:textColor="#5656D8" />
+
+                <Button
+                    android:id="@+id/btnFilterCompleted"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:backgroundTint="#E8E9F2"
+                    android:text="Completed"
+                    android:textAllCaps="false"
+                    android:textColor="#5656D8" />
+
+            </LinearLayout>
+
+            <!-- Task Sorting -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Sort by:"
+                    android:textColor="#20243A"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <Spinner
+                    android:id="@+id/spTaskSort"
+                    android:layout_width="0dp"
+                    android:layout_height="45dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:backgroundTint="#5656D8"
+                    android:entries="@array/task_sort_options" />
+
+            </LinearLayout>
+            <!-- Add Task Button -->
             <Button
                 android:id="@+id/btnAddTask"
                 android:layout_width="match_parent"
@@ -195,15 +280,16 @@
                 android:backgroundTint="#5656D8"
                 android:text="+ Add New Task"
                 android:textAllCaps="false"
-                android:textColor="#FFFFFF"/>
+                android:textColor="#FFFFFF" />
 
+            <!-- Task List -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvTasks"
                 android:layout_width="match_parent"
                 android:layout_height="400dp"
                 android:layout_marginTop="14dp"
                 android:nestedScrollingEnabled="true"
-                android:overScrollMode="never"/>
+                android:overScrollMode="never" />
 
         </LinearLayout>
 
@@ -225,7 +311,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="⌂\nHome"
+            android:text="⌂&#10;Home"
             android:textColor="#5656D8"
             android:textSize="12sp" />
 
@@ -234,7 +320,17 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="☷\nTasks"
+            android:text="☷&#10;Tasks"
+            android:textColor="#777B8C"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/tvBottomFocus"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="◷&#10;Focus"
             android:textColor="#777B8C"
             android:textSize="12sp" />
 
@@ -243,16 +339,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:gravity="center"
-            android:text="◷\nFocus"
-            android:textColor="#777B8C"
-            android:textSize="12sp" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="▥\nInsights"
+            android:text="▥&#10;Insights"
             android:textColor="#777B8C"
             android:textSize="12sp" />
 

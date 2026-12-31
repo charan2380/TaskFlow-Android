@@ -47,6 +47,7 @@
             android:contentDescription="Delete task"
             android:src="@android:drawable/ic_menu_delete"
             android:tint="#D9534F"/>
+
     </LinearLayout>
 
     <TextView
@@ -67,5 +68,16 @@
         android:textColor="#D97706"
         android:textSize="12sp"
         android:textStyle="bold"/>
+
+    <!-- Start Focus Button -->
+    <Button
+        android:id="@+id/btnStartTaskFocus"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="#5656D8"
+        android:text="Start Focus"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"/>
 
 </LinearLayout>

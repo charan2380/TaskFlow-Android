@@ -4,6 +4,7 @@ import android.graphics.Paint
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.CheckBox
 import android.widget.ImageButton
 import android.widget.TextView
@@ -14,7 +15,8 @@ import com.example.taskflow.model.Task
 class TaskAdapter(
     private val onTaskChecked: (Task) -> Unit,
     private val onTaskDeleted: (Task) -> Unit,
-    private val onTaskEdited: (Task) -> Unit
+    private val onTaskEdited: (Task) -> Unit,
+    private val onTaskFocused: (Task) -> Unit = {}
 ) : RecyclerView.Adapter<TaskAdapter.TaskViewHolder>() {
 
     private val tasks = mutableListOf<Task>()
@@ -26,12 +28,12 @@ class TaskAdapter(
         val completed: CheckBox = itemView.findViewById(R.id.cbTaskCompleted)
         val delete: ImageButton = itemView.findViewById(R.id.btnDeleteTask)
         val edit: ImageButton = itemView.findViewById(R.id.btnEditTask)
+        val focus: Button = itemView.findViewById(R.id.btnStartTaskFocus)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TaskViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.item_task, parent, false)
-
         return TaskViewHolder(view)
     }
 
@@ -44,7 +46,6 @@ class TaskAdapter(
 
         holder.completed.setOnCheckedChangeListener(null)
         holder.completed.isChecked = task.isCompleted
-
         updateTaskAppearance(holder, task.isCompleted)
 
         holder.completed.setOnCheckedChangeListener { _, isChecked ->
@@ -55,7 +56,6 @@ class TaskAdapter(
 
         holder.delete.setOnClickListener {
             val currentPosition = holder.bindingAdapterPosition
-
             if (currentPosition != RecyclerView.NO_POSITION) {
                 onTaskDeleted(tasks[currentPosition])
             }
@@ -63,17 +63,26 @@ class TaskAdapter(
 
         holder.edit.setOnClickListener {
             val currentPosition = holder.bindingAdapterPosition
-
             if (currentPosition != RecyclerView.NO_POSITION) {
                 onTaskEdited(tasks[currentPosition])
             }
         }
+
+        holder.focus.isEnabled = !task.isCompleted
+        holder.focus.text = if (task.isCompleted) "Completed" else "Start Focus"
+
+        holder.focus.setOnClickListener {
+            val currentPosition = holder.bindingAdapterPosition
+            if (currentPosition != RecyclerView.NO_POSITION) {
+                val selectedTask = tasks[currentPosition]
+                if (!selectedTask.isCompleted) {
+                    onTaskFocused(selectedTask)
+                }
+            }
+        }
     }
 
-    private fun updateTaskAppearance(
-        holder: TaskViewHolder,
-        isCompleted: Boolean
-    ) {
+    private fun updateTaskAppearance(holder: TaskViewHolder, isCompleted: Boolean) {
         if (isCompleted) {
             holder.title.paintFlags =
                 holder.title.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG

@@ -128,4 +128,50 @@ class SmartTaskRecommenderTest {
             result?.reason
         )
     }
+
+    @Test
+    fun recommend_selectsMoreUrgentTask() {
+        val today = LocalDate.now()
+
+        val tasks = listOf(
+            createTask(
+                1,
+                "Future Task",
+                priority = TaskPriority.HIGH,
+                dueDate = today.plusDays(5)
+            ),
+            createTask(
+                2,
+                "Overdue Task",
+                priority = TaskPriority.MEDIUM,
+                dueDate = today.minusDays(1)
+            )
+        )
+
+        val result = SmartTaskRecommender.recommend(tasks)
+
+        assertEquals("Overdue Task", result?.task?.title)
+    }
+
+    @Test
+    fun recommend_ignoresCompletedHighPriorityTask() {
+        val tasks = listOf(
+            createTask(
+                1,
+                "Completed High Priority Task",
+                priority = TaskPriority.HIGH,
+                isCompleted = true
+            ),
+            createTask(
+                2,
+                "Pending Low Priority Task",
+                priority = TaskPriority.LOW
+            )
+        )
+
+        val result = SmartTaskRecommender.recommend(tasks)
+
+        assertNotNull(result)
+        assertEquals("Pending Low Priority Task", result?.task?.title)
+    }
 }

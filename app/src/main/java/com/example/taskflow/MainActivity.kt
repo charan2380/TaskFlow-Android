@@ -25,6 +25,8 @@ import com.example.taskflow.viewmodel.TaskViewModelFactory
 import kotlinx.coroutines.launch
 import com.example.taskflow.utils.SmartTaskRecommender
 import android.widget.TextView
+import android.widget.Spinner
+import android.widget.EditText
 class MainActivity : AppCompatActivity() {
 
     private lateinit var taskAdapter: TaskAdapter
@@ -32,6 +34,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var taskViewModel: TaskViewModel
 
     private lateinit var addTaskLauncher: ActivityResultLauncher<Intent>
+
+    private var allTasksList = emptyList<Task>()
+    private var currentFilter = "ALL"
+    private var currentSort = "Newest First"
+
+    private var searchQuery = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,19 +104,95 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 addTaskLauncher.launch(intent)
+            },
+
+            onTaskFocused = { task ->
+                val intent = Intent(this, FocusActivity::class.java).apply {
+                    putExtra("task_title", task.title)
+                }
+                startActivity(intent)
             }
+
+
         )
+        val spTaskSort = findViewById<Spinner>(R.id.spTaskSort)
+
+        spTaskSort.onItemSelectedListener =
+            object : android.widget.AdapterView.OnItemSelectedListener {
+
+                override fun onItemSelected(
+                    parent: android.widget.AdapterView<*>?,
+                    view: android.view.View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    currentSort = parent?.getItemAtPosition(position).toString()
+                    applyTaskFilter()
+                }
+
+                override fun onNothingSelected(
+                    parent: android.widget.AdapterView<*>?
+                ) {
+                }
+            }
 
         recyclerView.layoutManager = LinearLayoutManager(this)
         recyclerView.adapter = taskAdapter
 
+        val btnFilterAll = findViewById<Button>(R.id.btnFilterAll)
+        val btnFilterPending = findViewById<Button>(R.id.btnFilterPending)
+        val btnFilterCompleted = findViewById<Button>(R.id.btnFilterCompleted)
+
+        btnFilterAll.setOnClickListener {
+            currentFilter = "ALL"
+            applyTaskFilter()
+        }
+
+        btnFilterPending.setOnClickListener {
+            currentFilter = "PENDING"
+            applyTaskFilter()
+        }
+
+        btnFilterCompleted.setOnClickListener {
+            currentFilter = "COMPLETED"
+            applyTaskFilter()
+        }
+
+        val etSearchTasks = findViewById<EditText>(R.id.etSearchTasks)
+
+        etSearchTasks.addTextChangedListener(
+            object : android.text.TextWatcher {
+
+                override fun beforeTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    count: Int,
+                    after: Int
+                ) {
+                }
+
+                override fun onTextChanged(
+                    s: CharSequence?,
+                    start: Int,
+                    before: Int,
+                    count: Int
+                ) {
+                    searchQuery = s.toString().trim()
+                    applyTaskFilter()
+                }
+
+                override fun afterTextChanged(s: android.text.Editable?) {
+                }
+            }
+        )
         // Observe tasks from Room database
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 taskViewModel.allTasks.collect { tasks ->
 
                     // Update RecyclerView
-                    taskAdapter.updateTasks(tasks)
+                    allTasksList = tasks
+                    applyTaskFilter()
 
                     // Get Smart Task Recommendation
                     val recommendation = SmartTaskRecommender.recommend(tasks)
@@ -132,13 +216,26 @@ class MainActivity : AppCompatActivity() {
                             .replaceFirstChar { it.uppercase() }
 
                         val deadlineText = task.dueDateMillis?.let {
-                            val date = java.text.SimpleDateFormat(
-                                "dd MMM yyyy",
-                                java.util.Locale.getDefault()
-                            ).format(java.util.Date(it))
+                            val dueDate = java.time.Instant.ofEpochMilli(it)
+                                .atZone(java.time.ZoneId.systemDefault())
+                                .toLocalDate()
 
-                            "Due $date"
-                        } ?: "No deadline"
+                            val today = java.time.LocalDate.now()
+
+                            val dateLabel = when {
+                                dueDate.isBefore(today) -> "Overdue"
+                                dueDate.isEqual(today) -> "Due Today"
+                                dueDate.isEqual(today.plusDays(1)) -> "Due Tomorrow"
+                                else -> "Due ${dueDate.format(
+                                    java.time.format.DateTimeFormatter.ofPattern(
+                                        "dd MMM yyyy",
+                                        java.util.Locale.getDefault()
+                                    )
+                                )}"
+                            }
+
+                            dateLabel
+                        } ?: "No Deadline"
 
                         tvSmartTaskDetails.text =
                             "$priorityText Priority • $deadlineText"
@@ -201,5 +298,56 @@ class MainActivity : AppCompatActivity() {
 
             addTaskLauncher.launch(intent)
         }
+        val tvBottomFocus = findViewById<TextView>(R.id.tvBottomFocus)
+
+        tvBottomFocus.setOnClickListener {
+            val intent = Intent(this, FocusActivity::class.java)
+            startActivity(intent)
+        }
     }
+    private fun applyTaskFilter() {
+
+        // Apply selected filter
+        val filteredTasks = when (currentFilter) {
+
+            "PENDING" -> allTasksList.filter {
+                !it.isCompleted
+            }
+
+            "COMPLETED" -> allTasksList.filter {
+                it.isCompleted
+            }
+
+            else -> allTasksList
+        }
+
+        // Apply search
+        val searchedTasks = filteredTasks.filter { task ->
+            task.title.contains(searchQuery, ignoreCase = true)
+        }
+
+        // Apply sorting
+        val sortedTasks = when (currentSort) {
+
+            "Priority" -> searchedTasks.sortedBy {
+                when (it.priority) {
+                    TaskPriority.HIGH -> 1
+                    TaskPriority.MEDIUM -> 2
+                    TaskPriority.LOW -> 3
+                }
+            }
+
+            "Due Date" -> searchedTasks.sortedWith(
+                compareBy<Task> { it.dueDateMillis == null }
+                    .thenBy { it.dueDateMillis }
+            )
+
+            else -> searchedTasks.sortedByDescending {
+                it.id
+            }
+        }
+
+        taskAdapter.updateTasks(sortedTasks)
+    }
+
 }
